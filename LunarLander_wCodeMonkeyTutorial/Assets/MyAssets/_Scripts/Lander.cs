@@ -12,6 +12,7 @@ public class Lander : MonoBehaviour
   [SerializeField]
   private float _turnSpeed = 100f;
 
+  private float softLandingSpeed = 3.5f;
 
   private void Awake()
   {
@@ -41,5 +42,24 @@ public class Lander : MonoBehaviour
           // Apply upward force to the lander
           rb.AddTorque(-_turnSpeed);
       }
+  }
+
+  private void OnCollisionEnter2D(Collision2D collision2D)
+  {
+    if(collision2D.relativeVelocity.magnitude > softLandingSpeed)
+    {
+      Debug.Log("Lander has Crashed!");
+         return;
+    }
+    float dotVector = Vector2.Dot(Vector2.up, transform.up);
+    float minDotVector = 0.9f;
+
+    if(dotVector < minDotVector)
+    {
+      Debug.Log("Lander has Crashed! too steep angle!");
+      return;
+    }
+
+    Debug.Log("Lander has Landed!");
   }
 }
