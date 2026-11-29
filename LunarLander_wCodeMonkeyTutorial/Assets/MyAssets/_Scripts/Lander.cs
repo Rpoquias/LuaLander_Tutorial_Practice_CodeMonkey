@@ -1,8 +1,18 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class Lander : MonoBehaviour
 {
+
+
+public event Action OnLeftThrusterOn;
+public event Action OnMiddleThrusterOn;
+public event Action OnRightThrusterOn;
+
+public event Action OnLeftThrusterOff;
+public event Action OnMiddleThrusterOff;
+public event Action OnRightThrusterOff;
 
   private Rigidbody2D rb;
 
@@ -13,6 +23,9 @@ public class Lander : MonoBehaviour
   private float _turnSpeed = 100f;
 
   private float softLandingVelocityMagnitude = 3.5f;
+  private bool isMiddleThrusterActive;
+  private bool isLeftThrusterActive;
+  private bool isRightThrusterActive;
 
 
   private void Awake()
@@ -28,21 +41,73 @@ public class Lander : MonoBehaviour
 
     private void FixedUpdate()
   {
+
      if (Keyboard.current.upArrowKey.isPressed)
       {
           // Apply upward force to the lander
           rb.AddForce(_thrust * transform.up );
+
+      if (!isMiddleThrusterActive)
+      {
+        isMiddleThrusterActive = true;
+        OnMiddleThrusterOn?.Invoke();
+
       }
+
+    }
+    else
+    {
+      if(isMiddleThrusterActive)
+      {
+        isMiddleThrusterActive = false;
+        OnMiddleThrusterOff?.Invoke();
+        
+      }
+    }
        if (Keyboard.current.leftArrowKey.isPressed)
       {
           // Apply upward force to the lander
           rb.AddTorque(_turnSpeed);
+
+          if(!isLeftThrusterActive)
+          {
+            isLeftThrusterActive = true;
+            OnLeftThrusterOn?.Invoke();
+          }
       }
+        else
+    {
+      if(isLeftThrusterActive)
+      {
+        isLeftThrusterActive = false;
+        OnLeftThrusterOff?.Invoke();
+ 
+      }
+    }
        if (Keyboard.current.rightArrowKey.isPressed)
       {
           // Apply upward force to the lander
           rb.AddTorque(-_turnSpeed);
+          
+          if(!isRightThrusterActive)
+      {
+         isRightThrusterActive = true;
+          OnRightThrusterOn?.Invoke();
+
       }
+      
+       } else
+    {
+      if(isRightThrusterActive)
+      {
+       isRightThrusterActive = false;
+        OnRightThrusterOff?.Invoke();
+   
+      }
+    }
+  
+      
+      
   }
 
   private void OnCollisionEnter2D(Collision2D collision2D)
@@ -85,4 +150,8 @@ public class Lander : MonoBehaviour
     float totalScore = (landingAngleScore + landingSpeedScore) * landingPad.GetScoreMultiplier();
     Debug.Log("Total Score: " + totalScore);
   }
+
+  public bool IsMiddleThrusterActive => isMiddleThrusterActive;
+  public bool IsLeftThrusterActive => isLeftThrusterActive;
+  public bool IsRightThrusterActive => isRightThrusterActive;
 }
