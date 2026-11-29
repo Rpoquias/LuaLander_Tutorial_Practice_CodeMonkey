@@ -12,7 +12,8 @@ public class Lander : MonoBehaviour
   [SerializeField]
   private float _turnSpeed = 100f;
 
-  private float softLandingSpeed = 3.5f;
+  private float softLandingVelocityMagnitude = 3.5f;
+
 
   private void Awake()
   {
@@ -46,7 +47,13 @@ public class Lander : MonoBehaviour
 
   private void OnCollisionEnter2D(Collision2D collision2D)
   {
-    if(collision2D.relativeVelocity.magnitude > softLandingSpeed)
+    if(!collision2D.gameObject.TryGetComponent(out LandingPad landingPad))
+    {
+      Debug.Log("Lander has Crashed! not a landing pad!");
+      return;
+    }
+
+    if(collision2D.relativeVelocity.magnitude > softLandingVelocityMagnitude)
     {
       Debug.Log("Lander has Crashed!");
          return;
@@ -61,5 +68,21 @@ public class Lander : MonoBehaviour
     }
 
     Debug.Log("Lander has Landed!");
+
+    float maxScoreAmountLandingAngle = 100f;
+    float scoreDotVectorMultiplier = 10f;
+    float relativeVelocityMagnitude = collision2D.relativeVelocity.magnitude;
+
+    float landingAngleScore = maxScoreAmountLandingAngle - Mathf.Abs(dotVector - 1f) * scoreDotVectorMultiplier * maxScoreAmountLandingAngle;
+
+    float maxScoreAmountLandingSpeed = 100f;
+    float landingSpeedScore = (softLandingVelocityMagnitude - relativeVelocityMagnitude) * maxScoreAmountLandingSpeed;
+
+      Debug.Log("Landing Angle Score: " + landingAngleScore);
+      Debug.Log("Landing Speed Score: " + landingSpeedScore);
+
+
+    float totalScore = (landingAngleScore + landingSpeedScore) * landingPad.GetScoreMultiplier();
+    Debug.Log("Total Score: " + totalScore);
   }
 }

@@ -12,7 +12,7 @@ TagManager:
   - Water
   - UI
   - Player
-  - 
+  - Terrain
   - 
   - 
   - 
@@ -40,6 +40,15 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Background
+    uniqueID: 444888951
+    locked: 0
+  - name: Terrain
+    uniqueID: 3042956591
+    locked: 0
+  - name: Player
+    uniqueID: 1760337
     locked: 0
   m_RenderingLayers:
   - Default
